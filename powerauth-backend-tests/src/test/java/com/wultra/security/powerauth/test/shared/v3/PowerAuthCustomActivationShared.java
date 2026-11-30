@@ -393,7 +393,7 @@ public class PowerAuthCustomActivationShared {
         signatureModel.setHttpMethod("POST");
         signatureModel.setPassword(config.getPassword());
         signatureModel.setResourceId("/pa/signature/validate");
-        signatureModel.setResultStatusObject(config.getResultStatusObject(version));
+        signatureModel.setResultStatusObject(model.getResultStatusObject());
         signatureModel.setAuthenticationCodeType(PowerAuthCodeType.POSSESSION_KNOWLEDGE);
         signatureModel.setStatusFileName(tempStatusFile.getAbsolutePath());
         signatureModel.setUriString("http://localhost:" + port + "/pa/v3/signature/validate");

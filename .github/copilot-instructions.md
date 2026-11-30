@@ -65,11 +65,16 @@ Building dev `-SNAPSHOT` versions of those backends from source is described in
   `private static final PowerAuthVersion VERSION = PowerAuthVersion.V4_0;`.
 - Most classes use `@SpringBootTest(classes = PowerAuthTestConfiguration.class)`; tests that need an
   HTTP callback endpoint use `webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT`.
-- **Custom / customization-dependent tests** (onboarding, identity verification, some encryption and
-  activation-code tests) are gated with
+- **Custom / customization-dependent tests** (onboarding, identity verification, some activation-code
+  and info tests) are gated with
   `@EnabledIf(expression = "${powerauth.test.includeCustomTests}", loadContext = true)`. They run
   only when `powerauth.test.includeCustomTests=true`. The nightly integration workflow toggles this
   via the `POWERAUTH_TEST_INCLUDECUSTOMTESTS` env var.
+- Onboarding tests creating an `IDENTITY` activation through a custom activation provider are additionally
+  gated by `powerauth.test.onboarding.custom-activation.enabled` (default `false`); the vanilla
+  enrollment-server has no such provider.
+- Encryption tests call `exchange/v3|v4` endpoints served by the test application itself
+  (`EncryptedDataExchangeController`), so they run with `RANDOM_PORT`.
 - OIDC activation tests are skipped unless the `powerauth.test.activation.oidc.*` properties are set.
 
 ## Test server DB / migrations

@@ -38,6 +38,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.env.Environment;
 import tools.jackson.databind.ObjectMapper;
 
 import java.io.File;
@@ -67,6 +68,9 @@ public class PowerAuthTestConfiguration {
 
     @Value("${powerauth.enrollment-onboarding.service.url:http://localhost:8080/enrollment-server-onboarding}")
     private String enrollmentOnboardingServiceUrl;
+
+    @Value("${powerauth.enrollment-onboarding.adapter-mock.url:http://localhost:58090}")
+    private String enrollmentOnboardingAdapterMockUrl;
 
     @Value("${powerauth.enrollment-onboarding.service.private-api.username}")
     @Getter
@@ -128,6 +132,7 @@ public class PowerAuthTestConfiguration {
 
     private PowerAuthTestSetUp setUp;
     private PowerAuthTestTearDown tearDown;
+    private Environment environment;
 
     private final KeyConvertor keyConvertor = new KeyConvertor();
     private final PqcDsaKeyConvertor pqcDsaKeyConvertor = new MlDsaKeyConvertor();
@@ -148,6 +153,11 @@ public class PowerAuthTestConfiguration {
     @Autowired
     public void setPowerAuthTestTearDown(PowerAuthTestTearDown tearDown) {
         this.tearDown = tearDown;
+    }
+
+    @Autowired
+    public void setEnvironment(Environment environment) {
+        this.environment = environment;
     }
 
     /**
@@ -244,6 +254,20 @@ public class PowerAuthTestConfiguration {
 
     public String getEnrollmentOnboardingServiceUrl() {
         return enrollmentOnboardingServiceUrl;
+    }
+
+    /**
+     * Get URL of the test application itself, available only for tests started with an embedded web server
+     * (e.g. {@code @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)}).
+     *
+     * @return URL of the test application.
+     */
+    public String getTestApplicationUrl() {
+        return "http://localhost:" + environment.getRequiredProperty("local.server.port");
+    }
+
+    public String getEnrollmentOnboardingAdapterMockUrl() {
+        return enrollmentOnboardingAdapterMockUrl;
     }
 
     public String getApplicationName() {

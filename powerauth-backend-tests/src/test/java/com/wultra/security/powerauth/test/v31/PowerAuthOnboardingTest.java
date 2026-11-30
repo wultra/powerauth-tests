@@ -114,6 +114,7 @@ class PowerAuthOnboardingTest {
     }
 
     @Test
+    @EnabledIf(expression = "${powerauth.test.onboarding.custom-activation.enabled:false}", loadContext = true)
     void testSuccessfulOnboardingWithCustomActivation() throws Exception {
         PowerAuthOnboardingShared.testSuccessfulOnboardingWithCustomActivation(ctx);
     }
@@ -124,6 +125,7 @@ class PowerAuthOnboardingTest {
     }
 
     @Test
+    @EnabledIf(expression = "${powerauth.test.onboarding.custom-activation.enabled:false}", loadContext = true)
     void testInvalidOtp() throws Exception {
         PowerAuthOnboardingShared.testInvalidOtp(ctx);
     }
@@ -134,6 +136,7 @@ class PowerAuthOnboardingTest {
     }
 
     @Test
+    @EnabledIf(expression = "${powerauth.test.onboarding.custom-activation.enabled:false}", loadContext = true)
     void testInvalidProcessId() {
         PowerAuthOnboardingShared.testInvalidProcessId(ctx);
     }
@@ -154,11 +157,13 @@ class PowerAuthOnboardingTest {
     }
 
     @Test
+    @EnabledIf(expression = "${powerauth.test.onboarding.custom-activation.enabled:false}", loadContext = true)
     void testOtpMaxFailedAttemptsReached() throws Exception {
         PowerAuthOnboardingShared.testOtpMaxFailedAttemptsReached(ctx);
     }
 
     @Test
+    @EnabledIf(expression = "${powerauth.test.onboarding.custom-activation.enabled:false}", loadContext = true)
     void testMaxAttemptsNotReached() throws Exception {
         PowerAuthOnboardingShared.testMaxAttemptsNotReached(ctx);
     }

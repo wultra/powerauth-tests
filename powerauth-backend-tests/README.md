@@ -5,7 +5,7 @@ PowerAuth backend end-to-end tests cover testing of the PowerAuth protocol using
 - [powerauth-server](https://github.com/wultra/powerauth-server)
 - [powerauth-restful-integration](https://github.com/wultra/powerauth-restful-integration)
 - [powerauth-cmd-tool](https://github.com/wultra/powerauth-cmd-tool)
-- [enrollment-server](https://github.com/wultra/enrollment-server-wultra)
+- [enrollment-server](https://github.com/wultra/enrollment-server)
 
 _Note: most of the above listed components contain unit tests, however such low level tests do not cover possible defects found when testing the solution as a whole, which is why this project was introduced._
 
@@ -33,7 +33,7 @@ Clone the following repositories and use the default `develop` branch to build t
 | https://github.com/wultra/powerauth-crypto | `mvn clean install` | the libraries are installed into local maven repository (.m2 folder) |
 | https://github.com/wultra/powerauth-server | `mvn clean install` | the libraries are installed into local maven repository (.m2 folder) and the PowerAuth server artifact is available in `powerauth-java-server/target` |
 | https://github.com/wultra/powerauth-restful-integration | `mvn clean install` | the libraries are installed into local maven repository (.m2 folder) |
-| https://github.com/wultra/enrollment-server-wultra | `mvn clean install` | the Enrollment Server artifact is available in `enrollment-server/target` |
+| https://github.com/wultra/enrollment-server | `mvn clean install` | the Enrollment Server artifacts are available in `enrollment-server/target` and `enrollment-server-onboarding/target` |
 | https://github.com/wultra/powerauth-cmd-tool | `mvn clean install` | the libraries are installed into local maven repository (.m2 folder) |
 
 ## Deploying PowerAuth Components
@@ -97,7 +97,20 @@ powerauth.integration.service.url=http://localhost:8080/enrollment-server
 powerauth.enrollment.service.url=http://localhost:8080/enrollment-server
 ```
 
-_Note: The standard RESTful integration services are available in vanilla version of enrollment server (repository `https://github.com/wultra/enrollment-server`). The customization of enrollment processes for tests is done in Wultra fork of enrollment server (repository `https://github.com/wultra/enrollment-server-wultra`). You can simply use the Wultra fork for both configuration parameters for enrollment because it also contains the generic functionality from vanilla version of enrollment server._
+_Note: The tests run against the vanilla enrollment server (repository `https://github.com/wultra/enrollment-server`). The endpoints for the encryption tests are served by the test application itself._
+
+Onboarding and identity verification tests read OTP codes and adapter requests from the onboarding adapter mock (WireMock, module `enrollment-server-onboarding-adapter-mock` of the enrollment server):
+
+```properties
+powerauth.enrollment-onboarding.adapter-mock.url=http://localhost:58090
+```
+
+Tests creating an activation of the `IDENTITY` type through a custom activation provider supporting onboarding processes are disabled by default.
+Enable them only on an environment where such a provider is deployed:
+
+```properties
+powerauth.test.onboarding.custom-activation.enabled=true
+```
 
 In case authentication is enabled on the server, you can configure it using following properties (disabled by default):
 ```properties

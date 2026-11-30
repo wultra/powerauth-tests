@@ -13,6 +13,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added tests verifying that device public keys are returned by the activation APIs only on request, for protocol versions 3 and 4 ([#975](https://github.com/wultra/powerauth-tests/issues/975))
 - Added tests verifying vault unlock max failed attempts and repeated wrong PIN handling for protocol version 4 ([#980](https://github.com/wultra/powerauth-tests/issues/980))
 
+### Changed
+
+- Changed backend integration tests to run against the vanilla `enrollment-server` instead of the Wultra fork; tests requiring a custom activation provider for onboarding are enabled by the new `powerauth.test.onboarding.custom-activation.enabled` property ([#993](https://github.com/wultra/powerauth-tests/issues/993))
+
 ### Fixed
 
 - Set Hibernate DDL auto to `none` in `powerauth-test-server`, removing the `POWERAUTH_TEST_SERVER_JPA_DDL_AUTO` env variable override ([#917](https://github.com/wultra/powerauth-tests/issues/917))

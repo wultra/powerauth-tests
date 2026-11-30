@@ -143,6 +143,7 @@ class PowerAuthIdentityVerificationTest {
     }
 
     @Test
+    @EnabledIf(expression = "${powerauth.test.onboarding.custom-activation.enabled:false}", loadContext = true)
     void testSuccessfulIdentityVerificationWithCustomActivation() throws Exception {
         PowerAuthIdentityVerificationShared.testSuccessfulIdentityVerificationWithCustomActivation(ctx);
     }

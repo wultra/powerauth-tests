@@ -48,18 +48,20 @@
         <powerauth.port>58080</powerauth.port>
         <enrollment.port>58081</enrollment.port>
         <onboarding.port>58082</onboarding.port>
+        <onboarding-adapter.port>58090</onboarding-adapter.port>
 
         <powerauth.ctx>/powerauth-java-server</powerauth.ctx>
         <enrollment.ctx>/enrollment-server</enrollment.ctx>
         <onboarding.ctx>/enrollment-server-onboarding</onboarding.ctx>
 
         <powerauth.war.src>../powerauth-java-server/target/powerauth-java-server-*.war</powerauth.war.src>
-        <enrollment.war.src>../enrollment-server-wultra/enrollment-server/target/enrollment-server-*.war</enrollment.war.src>
-        <onboarding.war.src>../enrollment-server-onboarding/enrollment-server-onboarding/target/enrollment-server-onboarding-*.war</onboarding.war.src>
+        <enrollment.war.src>../enrollment-server/enrollment-server/target/enrollment-server-*.war</enrollment.war.src>
+        <onboarding.war.src>../enrollment-server/enrollment-server-onboarding/target/enrollment-server-onboarding-*.war</onboarding.war.src>
 
         <powerauth.war>${deploy.dir}/powerauth-java-server.war</powerauth.war>
         <enrollment.war>${deploy.dir}/enrollment-server.war</enrollment.war>
         <onboarding.war>${deploy.dir}/enrollment-server-onboarding.war</onboarding.war>
+        <onboarding-adapter.dir>${sources.dir}/enrollment-server/enrollment-server-onboarding-adapter-mock</onboarding-adapter.dir>
 
         <work.dir>${project.build.directory}</work.dir>
         <sources.dir>${work.dir}/sources</sources.dir>
@@ -164,14 +166,14 @@
                         </configuration>
                     </execution>
                     <execution>
-                        <id>clone-enrollment-server-wultra</id>
+                        <id>clone-enrollment-server</id>
                         <phase>process-test-classes</phase>
                         <goals>
                             <goal>checkout</goal>
                         </goals>
                         <configuration>
-                            <connectionUrl>scm:git:https://github.com/wultra/enrollment-server-wultra.git</connectionUrl>
-                            <checkoutDirectory>${sources.dir}/enrollment-server-wultra</checkoutDirectory>
+                            <connectionUrl>scm:git:https://github.com/wultra/enrollment-server.git</connectionUrl>
+                            <checkoutDirectory>${sources.dir}/enrollment-server</checkoutDirectory>
                             <scmVersion>${git.branch}</scmVersion>
                             <scmVersionType>branch</scmVersionType>
                         </configuration>
@@ -220,7 +222,7 @@
                                 <argument>clean</argument>
                                 <argument>package</argument>
                             </arguments>
-                            <workingDirectory>${sources.dir}/enrollment-server-wultra</workingDirectory>
+                            <workingDirectory>${sources.dir}/enrollment-server</workingDirectory>
                         </configuration>
                     </execution>
                 </executions>
@@ -262,22 +264,22 @@
                             <target>
                                 <mkdir dir="${deploy.dir}"/>
                                 <!-- PowerAuth server -->
-                                <copy todir="${deploy.dir}" flatten="true">
+                                <copy todir="${deploy.dir}" flatten="true" overwrite="true">
                                     <fileset dir="${sources.dir}/powerauth-server/powerauth-java-server/target">
                                         <include name="powerauth-java-server-*.war"/>
                                     </fileset>
                                     <mapper type="glob" from="powerauth-java-server-*.war" to="powerauth-java-server.war"/>
                                 </copy>
                                 <!-- Enrollment server -->
-                                <copy todir="${deploy.dir}" flatten="true">
-                                    <fileset dir="${sources.dir}/enrollment-server-wultra/enrollment-server/target">
+                                <copy todir="${deploy.dir}" flatten="true" overwrite="true">
+                                    <fileset dir="${sources.dir}/enrollment-server/enrollment-server/target">
                                         <include name="enrollment-server-*.war"/>
                                     </fileset>
                                     <mapper type="glob" from="enrollment-server-*.war" to="enrollment-server.war"/>
                                 </copy>
                                 <!-- Enrollment server onboarding -->
-                                <copy todir="${deploy.dir}" flatten="true">
-                                    <fileset dir="${sources.dir}/enrollment-server-wultra/enrollment-server-onboarding/target">
+                                <copy todir="${deploy.dir}" flatten="true" overwrite="true">
+                                    <fileset dir="${sources.dir}/enrollment-server/enrollment-server-onboarding/target">
                                         <include name="enrollment-server-onboarding-*.war"/>
                                     </fileset>
                                     <mapper type="glob" from="enrollment-server-onboarding-*.war" to="enrollment-server-onboarding.war"/>
@@ -352,8 +354,24 @@
         --spring.datasource.driver-class-name=org.h2.Driver
         --spring.jpa.hibernate.ddl-auto=update
         --powerauth.service.url=http://localhost:${powerauth.port}${powerauth.ctx}/rest
+        --enrollment-server.activation-spawn.enabled=true
+        --enrollment-server.user-info.provider=MINIMAL
+        --enrollment-server.flag.reporting=true
         &gt; &quot;${runtime.dir}/enrollment-server.log&quot; 2&gt;&amp;1 &amp;
         echo $! &gt; &quot;${runtime.dir}/enrollment-server.pid&quot;"/>
+                                </exec>
+                                <!-- Onboarding Adapter Mock (WireMock) -->
+                                <exec executable="sh" osfamily="unix" failonerror="true">
+                                    <arg value="-c"/>
+                                    <arg value="nohup java
+        -cp &quot;${onboarding-adapter.dir}/target/dependency/*:${onboarding-adapter.dir}/target/*&quot;
+        wiremock.Run
+        --port ${onboarding-adapter.port}
+        --root-dir &quot;${onboarding-adapter.dir}/src/test/wiremock&quot;
+        --global-response-templating
+        --extensions com.wultra.app.enrollmentserver.mockutils.OtpStoreTransformer
+        &gt; &quot;${runtime.dir}/onboarding-adapter-mock.log&quot; 2&gt;&amp;1 &amp;
+        echo $! &gt; &quot;${runtime.dir}/onboarding-adapter-mock.pid&quot;"/>
                                 </exec>
                                 <!-- Onboarding Server -->
                                 <exec executable="sh" osfamily="unix" failonerror="true">
@@ -376,6 +394,7 @@
         --enrollment-server-onboarding.onboarding-process.enabled=true
         --enrollment-server-onboarding.identity-verification.enabled=true
         --enrollment-server-onboarding.onboarding-process.default-type=reactivation
+        --enrollment-server-onboarding.onboarding-adapter.url=http://localhost:${onboarding-adapter.port}
         --spring.security.user.name=integration-api
         --spring.security.user.password='{bcrypt}$2a$10$Im45aSJeMpove4pF8/ypB.ufkITjfjpFvby9AMkvy.hrOVixkfkxq'
         --spring.jpa.defer-datasource-initialization=true
@@ -401,6 +420,7 @@
                                         <http url="http://localhost:${powerauth.port}${powerauth.ctx}/"/>
                                         <http url="http://localhost:${enrollment.port}${enrollment.ctx}/"/>
                                         <http url="http://localhost:${onboarding.port}${onboarding.ctx}/"/>
+                                        <http url="http://localhost:${onboarding-adapter.port}/__admin/health"/>
                                     </and>
                                 </waitfor>
                                 <!-- Fail fast with app logs instead of running tests against dead servers -->
@@ -423,6 +443,7 @@
                         <powerauth.port>${powerauth.port}</powerauth.port>
                         <enrollment.port>${enrollment.port}</enrollment.port>
                         <onboarding.port>${onboarding.port}</onboarding.port>
+                        <onboarding-adapter.port>${onboarding-adapter.port}</onboarding-adapter.port>
                     </systemPropertyVariables>
                 </configuration>
             </plugin>

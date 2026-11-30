@@ -23,7 +23,10 @@ import com.wultra.app.enrollmentserver.model.enumeration.*;
 import com.wultra.core.rest.model.base.request.ObjectRequest;
 import com.wultra.core.rest.model.base.response.ObjectResponse;
 import com.wultra.security.powerauth.client.model.enumeration.ActivationStatus;
+import com.wultra.security.powerauth.client.model.enumeration.CommitPhase;
 import com.wultra.security.powerauth.client.model.error.PowerAuthClientException;
+import com.wultra.security.powerauth.client.model.request.InitActivationRequest;
+import com.wultra.security.powerauth.client.model.response.InitActivationResponse;
 import com.wultra.security.powerauth.client.model.response.ListActivationFlagsResponse;
 import com.wultra.security.powerauth.client.model.response.v3.GetActivationStatusResponse;
 import com.wultra.security.powerauth.client.v3.PowerAuthClient;
@@ -35,9 +38,8 @@ import com.wultra.security.powerauth.lib.cmd.logging.ObjectStepLogger;
 import com.wultra.security.powerauth.lib.cmd.logging.model.StepItem;
 import com.wultra.security.powerauth.lib.cmd.steps.*;
 import com.wultra.security.powerauth.lib.cmd.steps.model.*;
-import com.wultra.security.powerauth.model.request.OtpDetailRequest;
-import com.wultra.security.powerauth.model.response.OtpDetailResponse;
 import com.wultra.security.powerauth.rest.api.model.response.v3.ActivationLayer2Response;
+import com.wultra.security.powerauth.test.shared.v3.util.OnboardingAdapterMockClient;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -45,7 +47,6 @@ import lombok.ToString;
 import org.awaitility.core.ThrowingRunnable;
 import org.junit.jupiter.api.AssertionFailureBuilder;
 import org.opentest4j.AssertionFailedError;
-import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.MediaType;
 import org.springframework.web.client.RestClient;
@@ -69,7 +70,7 @@ import java.util.zip.ZipOutputStream;
 import static java.util.stream.Collectors.toList;
 import static org.awaitility.Awaitility.await;
 import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.startsWith;
+import static org.hamcrest.Matchers.containsString;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
@@ -78,6 +79,17 @@ import static org.junit.jupiter.api.Assertions.*;
  * @author Roman Strobl, roman.strobl@wultra.com
  */
 public class PowerAuthIdentityVerificationShared {
+
+    /**
+     * Process type with the {@code CODE} activation type, consent and OTP verification of the identity verification,
+     * see {@code /src/test/resources/data/enrollment-onboarding/extra-data.sql}.
+     */
+    private static final String IDENTITY_VERIFICATION_PROCESS_TYPE = "identityVerification";
+
+    /**
+     * Client ID prefix instructing the onboarding adapter mock to respond {@code WAIT} to client evaluation and approval.
+     */
+    private static final String ASYNC_CLIENT_ID_PREFIX = "8888";
 
     public static final SharedSecretAlgorithm SHARED_SECRET_ALGORITHM_DEFAULT = SharedSecretAlgorithm.EC_P384_ML_L3;
 
@@ -233,7 +245,7 @@ public class PowerAuthIdentityVerificationShared {
     }
 
     public static void testSuccessfulIdentityVerificationWithCustomActivation(final TestContext ctx) throws Exception {
-        final TestProcessContext processCtx = prepareActivation(ctx);
+        final TestProcessContext processCtx = prepareCustomActivation(ctx);
         final String activationId = processCtx.activationId;
         final String processId = processCtx.processId;
 
@@ -255,7 +267,8 @@ public class PowerAuthIdentityVerificationShared {
     }
 
     public static void testSuccessfulIdentityVerificationWithActivationCode(final TestContext ctx) throws Exception {
-        final String clientId = generateRandomClientId() + "_async_evaluate";
+        // instruction for the onboarding adapter mock to respond WAIT to client evaluation and approval
+        final String clientId = ASYNC_CLIENT_ID_PREFIX + generateRandomClientId();
         final OnboardingStartResponse onboardingStartResponse = startOnboarding(ctx, clientId, "onboarding");
         final String processId = onboardingStartResponse.processId();
 
@@ -299,20 +312,14 @@ public class PowerAuthIdentityVerificationShared {
                                 ctx.config.getEnrollmentOnboardingPrivateApiPassword()))
                 .build();
 
-        final List<String> verificationIds = restClient.get()
-                .uri(ctx.config.getEnrollmentOnboardingServiceUrl() + "/api/private/test/process/{processId}/identityVerifications", processId)
-                .retrieve()
-                .body(new ParameterizedTypeReference<>() {});
+        final String identityVerificationId = findIdentityVerificationId(ctx, "/client/evaluate", processId);
 
-        assertNotNull(verificationIds);
-        assertFalse(verificationIds.isEmpty());
-
-        final String userId = "mockuser_" + clientId; // this is logic of MockOnboardingProvider#userLookup
+        final String userId = "mockuser_" + clientId; // this is logic of the onboarding adapter mock user lookup
 
         final AcknowledgeEvaluationClientRequest request = new AcknowledgeEvaluationClientRequest(
                 processId,
                 userId,
-                verificationIds.get(0),
+                identityVerificationId,
                 AcknowledgeEvaluationClientRequest.EvaluationResult.OK,
                 null);
 
@@ -338,20 +345,14 @@ public class PowerAuthIdentityVerificationShared {
                                 ctx.config.getEnrollmentOnboardingPrivateApiPassword()))
                 .build();
 
-        final List<String> verificationIds = restClient.get()
-                .uri(ctx.config.getEnrollmentOnboardingServiceUrl() + "/api/private/test/process/{processId}/identityVerifications", processId)
-                .retrieve()
-                .body(new ParameterizedTypeReference<>() {});
+        final String identityVerificationId = findIdentityVerificationId(ctx, "/client/approve", processId);
 
-        assertNotNull(verificationIds);
-        assertFalse(verificationIds.isEmpty());
-
-        final String userId = "mockuser_" + clientId; // this is logic of MockOnboardingProvider#userLookup
+        final String userId = "mockuser_" + clientId; // this is logic of the onboarding adapter mock user lookup
 
         final AcknowledgeApproveClientRequest request = new AcknowledgeApproveClientRequest(
                 processId,
                 userId,
-                verificationIds.get(0),
+                identityVerificationId,
                 AcknowledgeApproveClientRequest.ApprovalResult.OK,
                 null);
 
@@ -364,6 +365,20 @@ public class PowerAuthIdentityVerificationShared {
 
         assertNotNull(result);
         assertEquals(AcknowledgeApproveClientResponse.Result.OK, result.result(), "Error message: " + result.resultReason());
+    }
+
+    private static String findIdentityVerificationId(final TestContext ctx, final String adapterPath, final String processId) {
+        final OnboardingAdapterMockClient adapterMockClient = createAdapterMockClient(ctx);
+        return await()
+                .alias("Onboarding adapter mock must receive " + adapterPath + " request for process " + processId)
+                .atMost(ctx.config.getAssertRetryWaitPeriod().multipliedBy(ctx.config.getAssertMaxRetries()))
+                .pollInterval(ctx.config.getAssertRetryWaitPeriod())
+                .until(() -> adapterMockClient.findIdentityVerificationId(adapterPath, processId), Optional::isPresent)
+                .orElseThrow();
+    }
+
+    private static OnboardingAdapterMockClient createAdapterMockClient(final TestContext ctx) {
+        return new OnboardingAdapterMockClient(ctx.config.getEnrollmentOnboardingAdapterMockUrl(), ctx.objectMapper);
     }
 
     private static String createTargetActivation(final TestContext ctx, final String processId) throws Exception {
@@ -554,7 +569,7 @@ public class PowerAuthIdentityVerificationShared {
     }
 
     public static void testScaFailedPresenceCheck(final TestContext ctx) throws Exception {
-        // instruction for WultraMockPresenceCheckProvider#getResult(OwnerId, SessionInfo) to fail
+        // instruction for WultraMockPresenceCheckProvider#getResult(OwnerId, SessionInfo) to reject the presence check
         final TestProcessContext processCtx = prepareActivation(ctx, "_PRESENCE_CHECK_REJECTED");
         final String activationId = processCtx.activationId;
         final String processId = processCtx.processId;
@@ -953,8 +968,40 @@ public class PowerAuthIdentityVerificationShared {
         return prepareActivation(ctx, "");
     }
 
+    /**
+     * Start an onboarding process of the {@value #IDENTITY_VERIFICATION_PROCESS_TYPE} type and finish its activation using the activation code.
+     * <p>
+     * The process requires the consent and the OTP verification of the identity verification, the activation is created
+     * with the {@code VERIFICATION_PENDING} flag.
+     *
+     * @param ctx Test context.
+     * @param clientIdPostfix Postfix of the client ID, used as an instruction for mock providers.
+     * @return Test process context.
+     */
     private static TestProcessContext prepareActivation(final TestContext ctx, final String clientIdPostfix) throws Exception {
         final String clientId = generateRandomClientId() + clientIdPostfix;
+        final OnboardingStartResponse onboardingStartResponse = startOnboarding(ctx, clientId, IDENTITY_VERIFICATION_PROCESS_TYPE);
+        assertEquals(ActivationType.CODE, onboardingStartResponse.activationType());
+        final String processId = onboardingStartResponse.processId();
+        final String activationId = finishActivation(ctx, onboardingStartResponse.activationCode());
+        createToken(ctx);
+
+        final TestProcessContext testContext = new TestProcessContext();
+        testContext.activationId = activationId;
+        testContext.processId = processId;
+        testContext.clientId = clientId;
+        return testContext;
+    }
+
+    /**
+     * Start an onboarding process of the default process type with the {@code IDENTITY} activation type and create
+     * the activation using a custom activation provider supporting onboarding processes.
+     *
+     * @param ctx Test context.
+     * @return Test process context.
+     */
+    private static TestProcessContext prepareCustomActivation(final TestContext ctx) throws Exception {
+        final String clientId = generateRandomClientId();
         final String processId = startOnboarding(ctx, clientId, null).processId();
         final String activationId = createCustomActivation(ctx, processId, getOtpCode(ctx, processId, OtpType.ACTIVATION), clientId);
         createToken(ctx);
@@ -981,23 +1028,15 @@ public class PowerAuthIdentityVerificationShared {
 
     private static TestProcessContext prepareExistingActivation(final TestContext ctx) throws Exception {
         final String clientId = "re-kyc-" + generateRandomClientId();
-        final Map<String, String> identityAttributes = Map.of(
-                "test_id", "TEST_1_SIMPLE_LOOKUP_COMMIT_PROCESS",
-                "username", clientId
-        );
-        ctx.activationModel.setIdentityAttributes(identityAttributes);
 
-        final ObjectStepLogger stepLogger = new ObjectStepLogger(System.out);
-        new CreateActivationStep().execute(stepLogger, ctx.activationModel.toMap());
-        assertTrue(stepLogger.getResult().success());
-        assertEquals(200, stepLogger.getResponse().statusCode());
+        final InitActivationRequest initRequest = new InitActivationRequest();
+        initRequest.setApplicationId(ctx.config.getApplicationId());
+        initRequest.setUserId(clientId);
+        initRequest.setCommitPhase(CommitPhase.ON_KEY_EXCHANGE);
+        final InitActivationResponse initResponse = ctx.powerAuthClient.initActivation(initRequest);
 
-        final String activationId = stepLogger.getItems().stream()
-                .filter(item -> "Decrypted Layer 2 Response".equals(item.name()))
-                .map(item -> (ActivationLayer2Response) item.object())
-                .map(ActivationLayer2Response::getActivationId)
-                .findAny()
-                .orElseThrow(() -> AssertionFailureBuilder.assertionFailure().message("Activation was not successfully created").build());
+        final String activationId = finishActivation(ctx, initResponse.getActivationCode());
+        assertEquals(initResponse.getActivationId(), activationId);
         assertActivationActive(ctx, activationId);
 
         final TestProcessContext processCtx = new TestProcessContext();
@@ -1159,30 +1198,9 @@ public class PowerAuthIdentityVerificationShared {
         ctx.tokenModel.setTokenSecret(tokenSecret);
     }
 
-    private static String getOtpCode(final TestContext ctx, final String processId, final OtpType otpType) throws Exception {
-        ObjectStepLogger stepLogger = new ObjectStepLogger(System.out);
-        ctx.encryptModel.setUriString(ctx.config.getEnrollmentOnboardingServiceUrl() + "/api/onboarding/otp/detail");
-        ctx.encryptModel.setScope("application");
-        OtpDetailRequest requestOtp = new OtpDetailRequest();
-        requestOtp.setProcessId(processId);
-        requestOtp.setOtpType(otpType);
-        executeRequest(requestOtp, ctx.encryptModel, stepLogger, ctx.objectMapper);
-
-        final EciesEncryptedResponse responseOtpOK = (EciesEncryptedResponse) stepLogger.getResponse().responseObject();
-        assertNotNull(responseOtpOK.getEncryptedData());
-        assertNotNull(responseOtpOK.getMac());
-
-        final String otpCode = stepLogger.getItems().stream()
-                .filter(item -> "Decrypted Response".equals(item.name()))
-                .map(item -> item.object().toString())
-                .map(item -> read(ctx.objectMapper, item, new TypeReference<ObjectResponse<OtpDetailResponse>>() {}))
-                .map(ObjectResponse::getResponseObject)
-                .map(OtpDetailResponse::getOtpCode)
-                .findAny()
-                .orElseThrow(() -> AssertionFailureBuilder.assertionFailure().message("Response was not successfully decrypted").build());
-
-        assertNotNull(otpCode);
-        return otpCode;
+    private static String getOtpCode(final TestContext ctx, final String processId, final OtpType otpType) {
+        return createAdapterMockClient(ctx).findOtpCode(processId, otpType)
+                .orElseThrow(() -> AssertionFailureBuilder.assertionFailure().message(otpType + " OTP code was not delivered").build());
     }
 
     /**
@@ -1229,7 +1247,7 @@ public class PowerAuthIdentityVerificationShared {
 
         final String consentText = convertValue(ctx.objectMapper, stepLogger, new TypeReference<ObjectResponse<OnboardingConsentTextResponse>>() { })
                 .getConsentText();
-        assertThat(consentText, startsWith("<html>"));
+        assertThat(consentText, containsString("<html"));
 
         final OnboardingConsentApprovalRequest approvalRequest = new OnboardingConsentApprovalRequest();
         approvalRequest.setProcessId(processId);

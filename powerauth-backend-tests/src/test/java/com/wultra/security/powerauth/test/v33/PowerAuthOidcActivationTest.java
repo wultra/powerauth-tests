@@ -35,6 +35,7 @@ import com.wultra.security.powerauth.rest.api.model.response.v3.ActivationLayer2
 import com.wultra.security.powerauth.rest.api.spring.service.oidc.OidcApplicationConfiguration;
 import com.wultra.security.powerauth.rest.api.spring.service.oidc.OidcApplicationConfigurationService;
 import com.wultra.security.powerauth.rest.api.spring.service.oidc.OidcConfigurationQuery;
+import org.json.simple.JSONObject;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -130,7 +131,7 @@ class PowerAuthOidcActivationTest {
         model.setHeaders(new HashMap<>());
         model.setPassword(config.getPassword());
         model.setStatusFileName(tempStatusFile.getAbsolutePath());
-        model.setResultStatusObject(config.getResultStatusObject(VERSION));
+        model.setResultStatusObject(new JSONObject());
         model.setUriString("http://localhost:" + port);
         model.setVersion(VERSION);
         model.setDeviceInfo("backend-tests");

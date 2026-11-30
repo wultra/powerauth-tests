@@ -46,10 +46,9 @@ import com.wultra.security.powerauth.lib.cmd.steps.model.CreateActivationStepMod
 import com.wultra.security.powerauth.lib.cmd.steps.model.EncryptStepModel;
 import com.wultra.security.powerauth.lib.cmd.steps.model.GetStatusStepModel;
 import com.wultra.security.powerauth.lib.cmd.steps.model.PrepareActivationStepModel;
-import com.wultra.security.powerauth.model.request.OtpDetailRequest;
-import com.wultra.security.powerauth.model.response.OtpDetailResponse;
 import com.wultra.security.powerauth.rest.api.model.response.v3.ActivationLayer2Response;
 import com.wultra.security.powerauth.rest.api.model.response.v3.ActivationStatusResponse;
+import com.wultra.security.powerauth.test.shared.v3.util.OnboardingAdapterMockClient;
 import org.json.simple.JSONObject;
 import org.junit.jupiter.api.AssertionFailureBuilder;
 import org.opentest4j.AssertionFailedError;
@@ -113,7 +112,7 @@ public class PowerAuthOnboardingShared {
         // Test onboarding status
         assertEquals(OnboardingStatus.ACTIVATION_IN_PROGRESS, getProcessStatus(ctx, processId));
 
-        // Obtain activation OTP from testing endpoint
+        // Obtain activation OTP delivered to the onboarding adapter mock
         String otpCode = getOtpCode(ctx, processId);
 
         // Create a new custom activation
@@ -223,8 +222,9 @@ public class PowerAuthOnboardingShared {
 
         assertEquals(OnboardingStatus.ACTIVATION_IN_PROGRESS, getProcessStatus(ctx, processId));
 
-        // assert that otp code has been generated although not sent
-        getOtpCode(ctx, processId);
+        // the user lookup failed, so the OTP code must not be delivered
+        assertTrue(createAdapterMockClient(ctx).findOtpCode(processId, OtpType.ACTIVATION).isEmpty(),
+                "Activation OTP code must not be delivered to a non-existing user");
 
         onboardingCleanup(ctx, processId);
     }
@@ -291,7 +291,7 @@ public class PowerAuthOnboardingShared {
         // Test onboarding status
         assertEquals(OnboardingStatus.ACTIVATION_IN_PROGRESS, getProcessStatus(ctx, processId));
 
-        // Obtain activation OTP from testing endpoint
+        // Obtain activation OTP delivered to the onboarding adapter mock
         String otpCode = getOtpCode(ctx, processId);
 
         for (int i = 4; i > 0; i--) {
@@ -316,7 +316,7 @@ public class PowerAuthOnboardingShared {
         // Test onboarding status
         assertEquals(OnboardingStatus.ACTIVATION_IN_PROGRESS, getProcessStatus(ctx, processId));
 
-        // Obtain activation OTP from testing endpoint
+        // Obtain activation OTP delivered to the onboarding adapter mock
         String otpCode = getOtpCode(ctx, processId);
 
         for (int i = 0; i < 4; i++) {
@@ -350,7 +350,7 @@ public class PowerAuthOnboardingShared {
         Map<String, Object> identification = new LinkedHashMap<>();
         identification.put("clientNumber", clientId != null ? clientId : generateRandomClientId());
         identification.put("birthDate", "1970-03-21");
-        // instruction for MockOnboardingProvider#lookupUser(LookupUserRequest) whether to fail
+        // instruction for the onboarding adapter mock whether the user lookup should fail
         identification.put("shouldFail", shouldUserLookupFail);
         final OnboardingStartRequest request = OnboardingStartRequest.builder()
                 .identification(identification)
@@ -475,29 +475,13 @@ public class PowerAuthOnboardingShared {
         return errorResponseOtp.getRemainingAttempts();
     }
 
-    private static String getOtpCode(final TestContext ctx, final String processId) throws Exception {
-        ObjectStepLogger stepLogger = new ObjectStepLogger();
-        ctx.encryptModel.setUriString(ctx.config.getEnrollmentOnboardingServiceUrl() + "/api/onboarding/otp/detail");
-        OtpDetailRequest requestOtp = new OtpDetailRequest();
-        requestOtp.setProcessId(processId);
-        requestOtp.setOtpType(OtpType.ACTIVATION);
-        executeRequest(ctx, requestOtp, stepLogger);
+    private static String getOtpCode(final TestContext ctx, final String processId) {
+        return createAdapterMockClient(ctx).findOtpCode(processId, OtpType.ACTIVATION)
+                .orElseThrow(() -> AssertionFailureBuilder.assertionFailure().message("Activation OTP code was not delivered").build());
+    }
 
-        final EciesEncryptedResponse responseOtpOK = (EciesEncryptedResponse) stepLogger.getResponse().responseObject();
-        assertNotNull(responseOtpOK.getEncryptedData());
-        assertNotNull(responseOtpOK.getMac());
-
-        final String otpCode = stepLogger.getItems().stream()
-                .filter(item -> "Decrypted Response".equals(item.name()))
-                .map(item -> item.object().toString())
-                .map(item -> read(ctx.objectMapper, item, new TypeReference<ObjectResponse<OtpDetailResponse>>() {}))
-                .map(ObjectResponse::getResponseObject)
-                .map(OtpDetailResponse::getOtpCode)
-                .findAny()
-                .orElseThrow(() -> AssertionFailureBuilder.assertionFailure().message("Response was not successfully decrypted").build());
-
-        assertNotNull(otpCode);
-        return otpCode;
+    private static OnboardingAdapterMockClient createAdapterMockClient(final TestContext ctx) {
+        return new OnboardingAdapterMockClient(ctx.config.getEnrollmentOnboardingAdapterMockUrl(), ctx.objectMapper);
     }
 
     private static <T> T read(final ObjectMapper objectMapper, final String source, final TypeReference<T> type) {

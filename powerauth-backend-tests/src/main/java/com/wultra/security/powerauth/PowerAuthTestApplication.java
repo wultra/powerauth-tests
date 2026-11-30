@@ -47,13 +47,16 @@ public class PowerAuthTestApplication {
     @Value("${onboarding.port:58082}")
     private int onboardingPort;
 
+    @Value("${onboarding-adapter.port:58090}")
+    private int onboardingAdapterPort;
+
     public static void main(String[] args) {
         SpringApplication.run(PowerAuthTestApplication.class, args);
     }
 
     @EventListener
     public void onReady(ApplicationReadyEvent event) {
-        logger.info("PowerAuth Test Application started, application ports: {}, {}, {}", powerauthPort, enrollmentPort, onboardingPort);
+        logger.info("PowerAuth Test Application started, application ports: {}, {}, {}, {}", powerauthPort, enrollmentPort, onboardingPort, onboardingAdapterPort);
     }
 
     @EventListener
@@ -62,7 +65,8 @@ public class PowerAuthTestApplication {
             for (String url: List.of(
                     "http://localhost:" + powerauthPort + "/powerauth-java-server/actuator/shutdown",
                     "http://localhost:" + enrollmentPort + "/enrollment-server/actuator/shutdown",
-                    "http://localhost:" + onboardingPort + "/enrollment-server-onboarding/actuator/shutdown")) {
+                    "http://localhost:" + onboardingPort + "/enrollment-server-onboarding/actuator/shutdown",
+                    "http://localhost:" + onboardingAdapterPort + "/__admin/shutdown")) {
                 final HttpURLConnection conn = (HttpURLConnection) new URL(url).openConnection();
                 conn.setRequestMethod("POST");
                 conn.setDoOutput(true);

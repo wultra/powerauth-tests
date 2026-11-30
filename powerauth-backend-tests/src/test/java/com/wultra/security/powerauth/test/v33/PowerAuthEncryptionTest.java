@@ -33,7 +33,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.junit.jupiter.EnabledIf;
+import org.springframework.context.annotation.ComponentScan;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import java.io.File;
@@ -51,9 +51,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * @author Roman Strobl, roman.strobl@wultra.com
  */
 @ExtendWith(SpringExtension.class)
-@SpringBootTest(classes = PowerAuthTestConfiguration.class)
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @EnableConfigurationProperties
-@EnabledIf(expression = "${powerauth.test.includeCustomTests}", loadContext = true)
+@ComponentScan(basePackages = "com.wultra.security.powerauth")
 class PowerAuthEncryptionTest {
 
     private static final PowerAuthVersion VERSION = PowerAuthVersion.V3_3;

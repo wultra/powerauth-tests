@@ -24,6 +24,7 @@ import com.wultra.security.powerauth.lib.cmd.consts.PowerAuthVersion;
 import com.wultra.security.powerauth.lib.cmd.logging.ObjectStepLogger;
 import com.wultra.security.powerauth.lib.cmd.steps.model.CreateActivationStepModel;
 import com.wultra.security.powerauth.lib.cmd.steps.model.GetStatusStepModel;
+import org.json.simple.JSONObject;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -105,14 +106,15 @@ class PowerAuthCustomActivationOtpTest {
         createModel.setHeaders(new HashMap<>());
         createModel.setPassword(config.getPassword());
         createModel.setStatusFileName(tempStatusFile.getAbsolutePath());
-        createModel.setResultStatusObject(config.getResultStatusObject(VERSION));
+        final JSONObject resultStatusObject = new JSONObject();
+        createModel.setResultStatusObject(resultStatusObject);
         createModel.setUriString("http://localhost:" + port);
         createModel.setVersion(VERSION);
         createModel.setDeviceInfo("backend-tests");
 
         statusModel = new GetStatusStepModel();
         statusModel.setHeaders(new HashMap<>());
-        statusModel.setResultStatusObject(config.getResultStatusObject(VERSION));
+        statusModel.setResultStatusObject(resultStatusObject);
         statusModel.setUriString(config.getPowerAuthIntegrationUrl());
         statusModel.setVersion(VERSION);
 
