@@ -25,6 +25,7 @@ import com.wultra.security.powerauth.lib.cmd.logging.ObjectStepLogger;
 import com.wultra.security.powerauth.lib.cmd.steps.model.CreateActivationStepModel;
 import com.wultra.security.powerauth.lib.cmd.steps.model.GetStatusStepModel;
 import com.wultra.security.powerauth.test.shared.v4.PowerAuthCustomActivationOtpShared;
+import org.json.simple.JSONObject;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -107,7 +108,8 @@ class PowerAuthCustomActivationOtpTest {
         createModel.setHeaders(new HashMap<>());
         createModel.setPassword(config.getPassword());
         createModel.setStatusFileName(tempStatusFile.getAbsolutePath());
-        createModel.setResultStatusObject(config.getResultStatusObject(VERSION));
+        final JSONObject resultStatusObject = new JSONObject();
+        createModel.setResultStatusObject(resultStatusObject);
         createModel.setUriString("http://localhost:" + port);
         createModel.setSharedSecretAlgorithm(SharedSecretAlgorithm.EC_P384_ML_L3);
         createModel.setVersion(VERSION);
@@ -115,7 +117,7 @@ class PowerAuthCustomActivationOtpTest {
 
         statusModel = new GetStatusStepModel();
         statusModel.setHeaders(new HashMap<>());
-        statusModel.setResultStatusObject(config.getResultStatusObject(VERSION));
+        statusModel.setResultStatusObject(resultStatusObject);
         statusModel.setUriString(config.getPowerAuthIntegrationUrl());
         statusModel.setApplicationKey(config.getApplicationKey());
         statusModel.setApplicationSecret(config.getApplicationSecret());

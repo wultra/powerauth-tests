@@ -68,7 +68,7 @@ public class PowerAuthEncryptionShared {
     private static final EncryptorFactory ENCRYPTOR_FACTORY = new EncryptorFactory();
 
     public static void encryptInActivationScopeTest(PowerAuthTestConfiguration config, EncryptStepModel encryptModel, ObjectStepLogger stepLogger) throws Exception {
-        encryptModel.setUriString(config.getEnrollmentServiceUrl() + "/exchange/v3/activation");
+        encryptModel.setUriString(config.getTestApplicationUrl() + "/exchange/v3/activation");
         encryptModel.setScope("activation");
 
         new EncryptStep().execute(stepLogger, encryptModel.toMap());
@@ -85,7 +85,7 @@ public class PowerAuthEncryptionShared {
     }
 
     public static void encryptInApplicationScopeTest(PowerAuthTestConfiguration config, EncryptStepModel encryptModel, ObjectStepLogger stepLogger) throws Exception {
-        encryptModel.setUriString(config.getEnrollmentServiceUrl() + "/exchange/v3/application");
+        encryptModel.setUriString(config.getTestApplicationUrl() + "/exchange/v3/application");
         encryptModel.setScope("application");
 
         new EncryptStep().execute(stepLogger, encryptModel.toMap());
@@ -102,7 +102,7 @@ public class PowerAuthEncryptionShared {
     }
 
     public static void encryptInInvalidScope1Test(PowerAuthTestConfiguration config, EncryptStepModel encryptModel, ObjectStepLogger stepLogger) throws Exception {
-        encryptModel.setUriString(config.getEnrollmentServiceUrl() + "/exchange/v3/activation");
+        encryptModel.setUriString(config.getTestApplicationUrl() + "/exchange/v3/activation");
         encryptModel.setScope("application");
 
         new EncryptStep().execute(stepLogger, encryptModel.toMap());
@@ -111,7 +111,7 @@ public class PowerAuthEncryptionShared {
     }
 
     public static void encryptInInvalidScope2Test(PowerAuthTestConfiguration config, EncryptStepModel encryptModel, ObjectStepLogger stepLogger) throws Exception {
-        encryptModel.setUriString(config.getEnrollmentServiceUrl() + "/exchange/v3/application");
+        encryptModel.setUriString(config.getTestApplicationUrl() + "/exchange/v3/application");
         encryptModel.setScope("activation");
 
         new EncryptStep().execute(stepLogger, encryptModel.toMap());
@@ -126,7 +126,7 @@ public class PowerAuthEncryptionShared {
         fw.close();
 
         encryptModel.setData(Files.readAllBytes(Paths.get(emptyDataFile.getAbsolutePath())));
-        encryptModel.setUriString(config.getEnrollmentServiceUrl() + "/exchange/v3/raw");
+        encryptModel.setUriString(config.getTestApplicationUrl() + "/exchange/v3/raw");
         encryptModel.setScope("activation");
 
         new EncryptStep().execute(stepLogger, encryptModel.toMap());
@@ -136,7 +136,7 @@ public class PowerAuthEncryptionShared {
     }
 
     public static void encryptBlockedActivationTest(PowerAuthClient powerAuthClient, PowerAuthTestConfiguration config, EncryptStepModel encryptModel, ObjectStepLogger stepLogger, PowerAuthVersion version) throws Exception {
-        encryptModel.setUriString(config.getEnrollmentServiceUrl() + "/exchange/v3/activation");
+        encryptModel.setUriString(config.getTestApplicationUrl() + "/exchange/v3/activation");
         encryptModel.setScope("activation");
 
         // Block activation and verify that data exchange fails
@@ -172,7 +172,7 @@ public class PowerAuthEncryptionShared {
 
     public static void signAndEncryptTest(PowerAuthTestConfiguration config, VerifyAuthenticationStepModel signatureModel, ObjectStepLogger stepLogger, PowerAuthVersion version) throws Exception {
         signatureModel.setResourceId("/exchange/signed");
-        signatureModel.setUriString(config.getEnrollmentServiceUrl() + "/exchange/v3/signed");
+        signatureModel.setUriString(config.getTestApplicationUrl() + "/exchange/v3/signed");
 
         new AuthAndEncryptStep().execute(stepLogger, signatureModel.toMap());
         assertTrue(stepLogger.getResult().success());
@@ -189,7 +189,7 @@ public class PowerAuthEncryptionShared {
 
     public static void signAndEncryptWeakSignatureTypeTest(PowerAuthTestConfiguration config, VerifyAuthenticationStepModel signatureModel, ObjectStepLogger stepLogger) throws Exception {
         signatureModel.setResourceId("/exchange/signed");
-        signatureModel.setUriString(config.getEnrollmentServiceUrl() + "/exchange/v3/signed");
+        signatureModel.setUriString(config.getTestApplicationUrl() + "/exchange/v3/signed");
 
         signatureModel.setAuthenticationCodeType(PowerAuthCodeType.POSSESSION);
 
@@ -200,7 +200,7 @@ public class PowerAuthEncryptionShared {
 
     public static void signAndEncryptInvalidPasswordTest(PowerAuthTestConfiguration config, VerifyAuthenticationStepModel signatureModel, ObjectStepLogger stepLogger) throws Exception {
         signatureModel.setResourceId("/exchange/signed");
-        signatureModel.setUriString(config.getEnrollmentServiceUrl() + "/exchange/v3/signed");
+        signatureModel.setUriString(config.getTestApplicationUrl() + "/exchange/v3/signed");
         signatureModel.setPassword("0000");
 
         new AuthAndEncryptStep().execute(stepLogger, signatureModel.toMap());
@@ -210,7 +210,7 @@ public class PowerAuthEncryptionShared {
 
     public static void signAndEncryptEmptyDataTest(PowerAuthTestConfiguration config, VerifyAuthenticationStepModel signatureModel, EncryptStepModel encryptModel, ObjectStepLogger stepLogger) throws Exception {
         signatureModel.setResourceId("/exchange/signed");
-        signatureModel.setUriString(config.getEnrollmentServiceUrl() + "/exchange/v3/signed");
+        signatureModel.setUriString(config.getTestApplicationUrl() + "/exchange/v3/signed");
         File emptyDataFile = File.createTempFile("data_empty_signed", ".txt");
         emptyDataFile.deleteOnExit();
         FileWriter fw = new FileWriter(emptyDataFile);
@@ -226,7 +226,7 @@ public class PowerAuthEncryptionShared {
 
     public static void signAndEncryptLargeDataTest(PowerAuthTestConfiguration config, VerifyAuthenticationStepModel signatureModel, ObjectStepLogger stepLogger, PowerAuthVersion version) throws Exception {
         signatureModel.setResourceId("/exchange/signed");
-        signatureModel.setUriString(config.getEnrollmentServiceUrl() + "/exchange/v3/signed");
+        signatureModel.setUriString(config.getTestApplicationUrl() + "/exchange/v3/signed");
 
         SecureRandom secureRandom = new SecureRandom();
         File dataFileLarge = File.createTempFile("data_large_" + version, ".dat");
@@ -250,7 +250,7 @@ public class PowerAuthEncryptionShared {
 
     public static void signAndEncryptStringDataTest(PowerAuthTestConfiguration config, VerifyAuthenticationStepModel signatureModel, ObjectStepLogger stepLogger, PowerAuthVersion version) throws Exception {
         signatureModel.setResourceId("/exchange/signed/string");
-        signatureModel.setUriString(config.getEnrollmentServiceUrl() + "/exchange/v3/signed/string");
+        signatureModel.setUriString(config.getTestApplicationUrl() + "/exchange/v3/signed/string");
 
         File dataFile = File.createTempFile("data_string" + version, ".dat");
         dataFile.deleteOnExit();
@@ -274,7 +274,7 @@ public class PowerAuthEncryptionShared {
 
     public static void signAndEncryptRawDataTest(PowerAuthTestConfiguration config, VerifyAuthenticationStepModel signatureModel, ObjectStepLogger stepLogger, PowerAuthVersion version) throws Exception {
         signatureModel.setResourceId("/exchange/signed/raw");
-        signatureModel.setUriString(config.getEnrollmentServiceUrl() + "/exchange/v3/signed/raw");
+        signatureModel.setUriString(config.getTestApplicationUrl() + "/exchange/v3/signed/raw");
 
         File dataFile = File.createTempFile("data_raw_" + version, ".dat");
         dataFile.deleteOnExit();
@@ -297,7 +297,7 @@ public class PowerAuthEncryptionShared {
 
     public static void signAndEncryptGenerifiedDataTest(PowerAuthTestConfiguration config, VerifyAuthenticationStepModel signatureModel, ObjectStepLogger stepLogger) throws Exception {
         signatureModel.setResourceId("/exchange/signed/generics");
-        signatureModel.setUriString(config.getEnrollmentServiceUrl() + "/exchange/v3/signed/generics");
+        signatureModel.setUriString(config.getTestApplicationUrl() + "/exchange/v3/signed/generics");
         File dataFileWithGenerics = File.createTempFile("data-generics", ".json");
         dataFileWithGenerics.deleteOnExit();
         FileWriter fw = new FileWriter(dataFileWithGenerics);
@@ -325,7 +325,7 @@ public class PowerAuthEncryptionShared {
 
     public static void signAndEncryptInvalidResourceIdTest(PowerAuthTestConfiguration config, VerifyAuthenticationStepModel signatureModel, ObjectStepLogger stepLogger) throws Exception {
         signatureModel.setResourceId("/exchange/invalid");
-        signatureModel.setUriString(config.getEnrollmentServiceUrl() + "/exchange/v3/signed");
+        signatureModel.setUriString(config.getTestApplicationUrl() + "/exchange/v3/signed");
 
         new AuthAndEncryptStep().execute(stepLogger, signatureModel.toMap());
         assertFalse(stepLogger.getResult().success());
@@ -334,7 +334,7 @@ public class PowerAuthEncryptionShared {
 
     public static void signAndEncryptBlockedActivationTest(PowerAuthClient powerAuthClient, PowerAuthTestConfiguration config, VerifyAuthenticationStepModel signatureModel, ObjectStepLogger stepLogger, PowerAuthVersion version) throws Exception {
         signatureModel.setResourceId("/exchange/signed");
-        signatureModel.setUriString(config.getEnrollmentServiceUrl() + "/exchange/v3/signed");
+        signatureModel.setUriString(config.getTestApplicationUrl() + "/exchange/v3/signed");
 
         // Block activation and verify that data exchange fails
         powerAuthClient.blockActivation(config.getActivationId(version), "test", "test");
@@ -367,7 +367,7 @@ public class PowerAuthEncryptionShared {
 
     public static void signAndEncryptUnsupportedApplicationTest(PowerAuthClient powerAuthClient, PowerAuthTestConfiguration config, VerifyAuthenticationStepModel signatureModel, PowerAuthVersion version) throws Exception {
         signatureModel.setResourceId("/exchange/signed");
-        signatureModel.setUriString(config.getEnrollmentServiceUrl() + "/exchange/v3/signed");
+        signatureModel.setUriString(config.getTestApplicationUrl() + "/exchange/v3/signed");
 
         powerAuthClient.unsupportApplicationVersion(config.getApplicationId(), config.getApplicationVersionId());
 
@@ -403,7 +403,7 @@ public class PowerAuthEncryptionShared {
 
     public static void signAndEncryptCounterIncrementTest(PowerAuthTestConfiguration config, VerifyAuthenticationStepModel signatureModel, ObjectStepLogger stepLogger, PowerAuthVersion version) throws Exception {
         signatureModel.setResourceId("/exchange/signed");
-        signatureModel.setUriString(config.getEnrollmentServiceUrl() + "/exchange/v3/signed");
+        signatureModel.setUriString(config.getTestApplicationUrl() + "/exchange/v3/signed");
 
         byte[] ctrData = TestCounterUtil.getCtrData(signatureModel.getResultStatus());
         HashBasedCounter counter = new HashBasedCounter(version.value());
@@ -421,7 +421,7 @@ public class PowerAuthEncryptionShared {
 
     public static void signAndEncryptLookAheadTest(PowerAuthTestConfiguration config, VerifyAuthenticationStepModel signatureModel) throws Exception {
         signatureModel.setResourceId("/exchange/signed");
-        signatureModel.setUriString(config.getEnrollmentServiceUrl() + "/exchange/v3/signed");
+        signatureModel.setUriString(config.getTestApplicationUrl() + "/exchange/v3/signed");
 
         // Move counter by 1-4, next signature should succeed thanks to counter lookahead and it is still in max failure limit
         for (int i = 1; i < 4; i++) {
@@ -443,7 +443,7 @@ public class PowerAuthEncryptionShared {
 
     public static void signAndEncryptSingleFactorTest(PowerAuthTestConfiguration config, VerifyAuthenticationStepModel signatureModel, ObjectStepLogger stepLogger) throws Exception {
         signatureModel.setResourceId("/exchange/signed");
-        signatureModel.setUriString(config.getEnrollmentServiceUrl() + "/exchange/v3/signed");
+        signatureModel.setUriString(config.getTestApplicationUrl() + "/exchange/v3/signed");
         signatureModel.setAuthenticationCodeType(PowerAuthCodeType.POSSESSION);
 
         new AuthAndEncryptStep().execute(stepLogger, signatureModel.toMap());
@@ -457,7 +457,7 @@ public class PowerAuthEncryptionShared {
 
     public static void signAndEncryptBiometryTest(PowerAuthTestConfiguration config, VerifyAuthenticationStepModel signatureModel, ObjectStepLogger stepLogger) throws Exception {
         signatureModel.setResourceId("/exchange/signed");
-        signatureModel.setUriString(config.getEnrollmentServiceUrl() + "/exchange/v3/signed");
+        signatureModel.setUriString(config.getTestApplicationUrl() + "/exchange/v3/signed");
         signatureModel.setAuthenticationCodeType(PowerAuthCodeType.POSSESSION_BIOMETRY);
 
         new AuthAndEncryptStep().execute(stepLogger, signatureModel.toMap());
@@ -493,7 +493,7 @@ public class PowerAuthEncryptionShared {
     }
 
     public static void encryptedResponseTest(final PowerAuthTestConfiguration config, EncryptStepModel encryptModel, ObjectStepLogger stepLogger, PowerAuthVersion version) throws Exception {
-        encryptModel.setUriString(config.getEnrollmentServiceUrl() + "/exchange/v3/activation");
+        encryptModel.setUriString(config.getTestApplicationUrl() + "/exchange/v3/activation");
         encryptModel.setScope("activation");
 
         new EncryptStep().execute(stepLogger, encryptModel.toMap());

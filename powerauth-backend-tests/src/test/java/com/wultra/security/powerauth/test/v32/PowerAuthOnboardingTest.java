@@ -25,6 +25,8 @@ import com.wultra.security.powerauth.lib.cmd.logging.ObjectStepLogger;
 import com.wultra.security.powerauth.lib.cmd.steps.model.CreateActivationStepModel;
 import com.wultra.security.powerauth.lib.cmd.steps.model.EncryptStepModel;
 import com.wultra.security.powerauth.lib.cmd.steps.model.GetStatusStepModel;
+import com.wultra.security.powerauth.test.shared.condition.EnabledIfCustomTests;
+import com.wultra.security.powerauth.test.shared.condition.EnabledIfOnboardingCustomActivation;
 import org.json.simple.JSONObject;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -32,7 +34,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.junit.jupiter.EnabledIf;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import tools.jackson.databind.ObjectMapper;
 
@@ -48,7 +49,7 @@ import java.util.HashMap;
 @ExtendWith(SpringExtension.class)
 @SpringBootTest(classes = PowerAuthTestConfiguration.class)
 @EnableConfigurationProperties
-@EnabledIf(expression = "${powerauth.test.includeCustomTests}", loadContext = true)
+@EnabledIfCustomTests
 class PowerAuthOnboardingTest {
 
     private static final PowerAuthVersion VERSION = PowerAuthVersion.V3_2;
@@ -115,6 +116,7 @@ class PowerAuthOnboardingTest {
     }
 
     @Test
+    @EnabledIfOnboardingCustomActivation
     void testSuccessfulOnboardingWithCustomActivation() throws Exception {
         PowerAuthOnboardingShared.testSuccessfulOnboardingWithCustomActivation(ctx);
     }
@@ -125,6 +127,7 @@ class PowerAuthOnboardingTest {
     }
 
     @Test
+    @EnabledIfOnboardingCustomActivation
     void testInvalidOtp() throws Exception {
         PowerAuthOnboardingShared.testInvalidOtp(ctx);
     }
@@ -135,6 +138,7 @@ class PowerAuthOnboardingTest {
     }
 
     @Test
+    @EnabledIfOnboardingCustomActivation
     void testInvalidProcessId() {
         PowerAuthOnboardingShared.testInvalidProcessId(ctx);
     }
@@ -155,11 +159,13 @@ class PowerAuthOnboardingTest {
     }
 
     @Test
+    @EnabledIfOnboardingCustomActivation
     void testOtpMaxFailedAttemptsReached() throws Exception {
         PowerAuthOnboardingShared.testOtpMaxFailedAttemptsReached(ctx);
     }
 
     @Test
+    @EnabledIfOnboardingCustomActivation
     void testMaxAttemptsNotReached() throws Exception {
         PowerAuthOnboardingShared.testMaxAttemptsNotReached(ctx);
     }

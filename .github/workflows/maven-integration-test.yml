@@ -5,7 +5,7 @@ on:
     inputs:
       includeCustomTests:
         type: boolean
-        description: Set whether to include custom tests, such as onboarding tests and test requiring specific customizations in enrollment-server-wultra
+        description: Set whether to include custom tests, such as onboarding and identity verification tests
         default: true
   schedule:
     - cron: '0 0 * * *'

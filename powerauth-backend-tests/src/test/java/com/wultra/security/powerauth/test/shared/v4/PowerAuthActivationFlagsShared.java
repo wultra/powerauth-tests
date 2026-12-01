@@ -35,6 +35,8 @@ import com.wultra.security.powerauth.lib.cmd.steps.model.CreateActivationStepMod
 import com.wultra.security.powerauth.lib.cmd.steps.model.PrepareActivationStepModel;
 import com.wultra.security.powerauth.rest.api.model.response.v4.ActivationLayer2Response;
 
+import org.json.simple.JSONObject;
+
 import java.io.File;
 import java.util.*;
 
@@ -151,7 +153,7 @@ public class PowerAuthActivationFlagsShared {
         model.setHeaders(new HashMap<>());
         model.setPassword(config.getPassword());
         model.setStatusFileName(tempStatusFile.getAbsolutePath());
-        model.setResultStatusObject(config.getResultStatusObject(version));
+        model.setResultStatusObject(new JSONObject());
         model.setUriString("http://localhost:" + port);
         model.setSharedSecretAlgorithm(SharedSecretAlgorithm.EC_P384_ML_L3);
         model.setVersion(version);
