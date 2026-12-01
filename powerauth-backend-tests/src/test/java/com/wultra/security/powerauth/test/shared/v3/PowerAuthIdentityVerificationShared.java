@@ -372,7 +372,7 @@ public class PowerAuthIdentityVerificationShared {
     private static String findIdentityVerificationId(final TestContext ctx, final String adapterPath, final String processId) {
         final OnboardingAdapterMockClient adapterMockClient = createAdapterMockClient(ctx);
         return await()
-                .alias("Onboarding adapter mock must receive " + adapterPath + " request for process " + processId)
+                .alias("Onboarding adapter mock must receive %s request for process %s".formatted(adapterPath, processId))
                 .atMost(ctx.config.getAssertRetryWaitPeriod().multipliedBy(ctx.config.getAssertMaxRetries()))
                 .pollInterval(ctx.config.getAssertRetryWaitPeriod())
                 .until(() -> adapterMockClient.findIdentityVerificationId(adapterPath, processId), Optional::isPresent)
