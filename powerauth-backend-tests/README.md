@@ -105,6 +105,12 @@ Onboarding and identity verification tests read OTP codes and adapter requests f
 powerauth.enrollment-onboarding.adapter-mock.url=http://localhost:58090
 ```
 
+Onboarding and identity verification tests are enabled by default. Disable them on an environment without enrollment-server-onboarding and the onboarding adapter mock:
+
+```properties
+powerauth.test.onboarding.enabled=false
+```
+
 Tests creating an activation of the `IDENTITY` type through a custom activation provider supporting onboarding processes are disabled by default.
 Enable them only on an environment where such a provider is deployed:
 

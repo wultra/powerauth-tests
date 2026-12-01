@@ -19,22 +19,20 @@ package com.wultra.security.powerauth.test.v32;
 
 import com.wultra.security.powerauth.client.v3.PowerAuthClient;
 import com.wultra.security.powerauth.configuration.PowerAuthTestConfiguration;
-import com.wultra.security.powerauth.test.shared.v3.PowerAuthOnboardingShared;
 import com.wultra.security.powerauth.lib.cmd.consts.PowerAuthVersion;
 import com.wultra.security.powerauth.lib.cmd.logging.ObjectStepLogger;
 import com.wultra.security.powerauth.lib.cmd.steps.model.CreateActivationStepModel;
 import com.wultra.security.powerauth.lib.cmd.steps.model.EncryptStepModel;
 import com.wultra.security.powerauth.lib.cmd.steps.model.GetStatusStepModel;
-import com.wultra.security.powerauth.test.shared.condition.EnabledIfCustomTests;
+import com.wultra.security.powerauth.test.shared.condition.EnabledIfOnboarding;
 import com.wultra.security.powerauth.test.shared.condition.EnabledIfOnboardingCustomActivation;
+import com.wultra.security.powerauth.test.shared.v3.PowerAuthOnboardingShared;
 import org.json.simple.JSONObject;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.junit.jupiter.SpringExtension;
 import tools.jackson.databind.ObjectMapper;
 
 import java.io.File;
@@ -46,10 +44,9 @@ import java.util.HashMap;
  *
  * @author Roman Strobl, roman.strobl@wultra.com
  */
-@ExtendWith(SpringExtension.class)
 @SpringBootTest(classes = PowerAuthTestConfiguration.class)
 @EnableConfigurationProperties
-@EnabledIfCustomTests
+@EnabledIfOnboarding
 class PowerAuthOnboardingTest {
 
     private static final PowerAuthVersion VERSION = PowerAuthVersion.V3_2;
