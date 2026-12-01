@@ -18,17 +18,14 @@
 package com.wultra.security.powerauth.test.v3x;
 
 import com.wultra.security.powerauth.configuration.PowerAuthTestConfiguration;
-import com.wultra.security.powerauth.test.shared.v3.PowerAuthInfoShared;
 import com.wultra.security.powerauth.lib.cmd.consts.PowerAuthVersion;
 import com.wultra.security.powerauth.lib.cmd.steps.model.EncryptStepModel;
-import com.wultra.security.powerauth.test.shared.condition.EnabledIfCustomTests;
+import com.wultra.security.powerauth.test.shared.v3.PowerAuthInfoShared;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import java.util.HashMap;
 
@@ -37,10 +34,8 @@ import java.util.HashMap;
  *
  * @author Lubos Racansky, lubos.racansky@wultra.com
  */
-@ExtendWith(SpringExtension.class)
 @SpringBootTest(classes = PowerAuthTestConfiguration.class)
 @EnableConfigurationProperties
-@EnabledIfCustomTests
 class PowerAuthInfoTest {
 
     private static final PowerAuthVersion VERSION = PowerAuthVersion.V3_3;

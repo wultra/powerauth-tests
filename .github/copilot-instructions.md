@@ -65,8 +65,8 @@ Building dev `-SNAPSHOT` versions of those backends from source is described in
   `private static final PowerAuthVersion VERSION = PowerAuthVersion.V4_0;`.
 - Most classes use `@SpringBootTest(classes = PowerAuthTestConfiguration.class)`; tests that need an
   HTTP callback endpoint use `webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT`.
-- **Custom / customization-dependent tests** (onboarding, identity verification, some activation-code
-  and info tests) are gated with `@EnabledIfCustomTests` (package `test.shared.condition`). They run
+- **Custom / customization-dependent tests** (onboarding, identity verification, some activation-code tests)
+  are gated with `@EnabledIfCustomTests` (package `test.shared.condition`). They run
   only when `powerauth.test.includeCustomTests=true`. The nightly integration workflow toggles this
   via the `POWERAUTH_TEST_INCLUDECUSTOMTESTS` env var.
 - Onboarding tests creating an `IDENTITY` activation through a custom activation provider are additionally
