@@ -57,7 +57,6 @@ import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 
 import java.io.File;
-import java.math.BigInteger;
 import java.security.SecureRandom;
 import java.util.*;
 
@@ -69,6 +68,9 @@ import static org.junit.jupiter.api.Assertions.*;
  * @author Roman Strobl, roman.strobl@wultra.com
  */
 public class PowerAuthOnboardingShared {
+
+    private static final long CLIENT_ID_MIN = 100_000_000_000_000_000L;
+    private static final long CLIENT_ID_MAX = 200_000_000_000_000_000L;
 
     public static final SharedSecretAlgorithm SHARED_SECRET_ALGORITHM_DEFAULT = SharedSecretAlgorithm.EC_P384_ML_L3;
 
@@ -421,11 +423,14 @@ public class PowerAuthOnboardingShared {
         return onboardingStatus;
     }
 
+    /**
+     * Generate a random 18-digit client ID starting with {@code 1}, so it never matches the prefixes reserved
+     * by the onboarding adapter mock for asynchronous ({@code 8888}) and negative ({@code 6666}) evaluation.
+     *
+     * @return Random client ID.
+     */
     private static String generateRandomClientId() {
-        SecureRandom random = new SecureRandom();
-        BigInteger bound = BigInteger.TEN.pow(18).subtract(BigInteger.ONE);
-        long number = Math.abs(random.nextLong() % bound.longValue());
-        return Long.toString(number);
+        return Long.toString(new SecureRandom().nextLong(CLIENT_ID_MIN, CLIENT_ID_MAX));
     }
 
     private static String createCustomActivation(final TestContext ctx, final String processId, final String otpCode, final String clientId) throws Exception {
