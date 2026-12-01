@@ -24,6 +24,7 @@ import com.wultra.security.powerauth.lib.cmd.consts.PowerAuthVersion;
 import com.wultra.security.powerauth.lib.cmd.logging.ObjectStepLogger;
 import com.wultra.security.powerauth.lib.cmd.steps.model.PrepareActivationStepModel;
 import com.wultra.security.powerauth.lib.cmd.steps.model.VerifyAuthenticationStepModel;
+import com.wultra.security.powerauth.test.shared.condition.EnabledIfCustomTests;
 import org.json.simple.JSONObject;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -32,7 +33,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.junit.jupiter.EnabledIf;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import java.io.File;
@@ -105,7 +105,7 @@ public class PowerAuthActivationCodeTest {
     }
 
     @Test
-    @EnabledIf(expression = "${powerauth.test.includeCustomTests}", loadContext = true)
+    @EnabledIfCustomTests
     void activationUsingActivationCodeTest() throws Exception {
         PowerAuthActivationCodeShared.activationUsingActivationCodeTest(config, activationModel, signatureModel, stepLogger);
     }

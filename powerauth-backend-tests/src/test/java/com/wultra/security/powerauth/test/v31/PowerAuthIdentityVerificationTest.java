@@ -24,6 +24,8 @@ import com.wultra.security.powerauth.crypto.lib.enums.PowerAuthCodeType;
 import com.wultra.security.powerauth.lib.cmd.consts.PowerAuthVersion;
 import com.wultra.security.powerauth.lib.cmd.logging.ObjectStepLogger;
 import com.wultra.security.powerauth.lib.cmd.steps.model.*;
+import com.wultra.security.powerauth.test.shared.condition.EnabledIfCustomTests;
+import com.wultra.security.powerauth.test.shared.condition.EnabledIfOnboardingCustomActivation;
 import org.json.simple.JSONObject;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -31,7 +33,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.junit.jupiter.EnabledIf;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
@@ -48,7 +49,7 @@ import java.util.HashMap;
 @ExtendWith(SpringExtension.class)
 @SpringBootTest(classes = PowerAuthTestConfiguration.class)
 @EnableConfigurationProperties
-@EnabledIf(expression = "${powerauth.test.includeCustomTests}", loadContext = true)
+@EnabledIfCustomTests
 class PowerAuthIdentityVerificationTest {
 
     private static final PowerAuthVersion VERSION = PowerAuthVersion.V3_1;
@@ -140,7 +141,7 @@ class PowerAuthIdentityVerificationTest {
     }
 
     @Test
-    @EnabledIf(expression = "${powerauth.test.onboarding.custom-activation.enabled:false}", loadContext = true)
+    @EnabledIfOnboardingCustomActivation
     void testSuccessfulIdentityVerificationWithCustomActivation() throws Exception {
         PowerAuthIdentityVerificationShared.testSuccessfulIdentityVerificationWithCustomActivation(ctx);
     }
