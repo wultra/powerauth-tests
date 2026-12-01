@@ -38,7 +38,7 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * Endpoints receiving and sending encrypted data, used by the encryption tests.
  *
- * @author Roman Strobl, roman.strobl@wultra.com
+ * @author Lubos Racansky, lubos.racansky@wultra.com
  */
 @RestController
 @RequestMapping({"exchange/v3", "exchange/v4"})

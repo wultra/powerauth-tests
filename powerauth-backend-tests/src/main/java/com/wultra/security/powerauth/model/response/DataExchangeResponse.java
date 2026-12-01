@@ -21,7 +21,7 @@ package com.wultra.security.powerauth.model.response;
  * Response of the encrypted data exchange.
  *
  * @param data Response data.
- * @author Roman Strobl, roman.strobl@wultra.com
+ * @author Lubos Racansky, lubos.racansky@wultra.com
  */
 public record DataExchangeResponse(String data) {
 }
