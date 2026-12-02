@@ -24,7 +24,6 @@ import com.wultra.security.powerauth.lib.cmd.consts.PowerAuthVersion;
 import com.wultra.security.powerauth.lib.cmd.logging.ObjectStepLogger;
 import com.wultra.security.powerauth.lib.cmd.steps.model.PrepareActivationStepModel;
 import com.wultra.security.powerauth.lib.cmd.steps.model.VerifyAuthenticationStepModel;
-import com.wultra.security.powerauth.test.shared.condition.EnabledIfCustomTests;
 import org.json.simple.JSONObject;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -105,7 +104,6 @@ public class PowerAuthActivationCodeTest {
     }
 
     @Test
-    @EnabledIfCustomTests
     void activationUsingActivationCodeTest() throws Exception {
         PowerAuthActivationCodeShared.activationUsingActivationCodeTest(config, activationModel, signatureModel, stepLogger);
     }

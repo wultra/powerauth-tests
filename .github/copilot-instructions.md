@@ -65,10 +65,10 @@ Building dev `-SNAPSHOT` versions of those backends from source is described in
   `private static final PowerAuthVersion VERSION = PowerAuthVersion.V4_0;`.
 - Most classes use `@SpringBootTest(classes = PowerAuthTestConfiguration.class)`; tests that need an
   HTTP callback endpoint use `webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT`.
-- **Custom / customization-dependent tests** (onboarding, identity verification, some activation-code tests)
-  are gated with `@EnabledIfCustomTests` (package `test.shared.condition`). They run
-  only when `powerauth.test.includeCustomTests=true`. The nightly integration workflow toggles this
-  via the `POWERAUTH_TEST_INCLUDECUSTOMTESTS` env var.
+- **Onboarding tests** (onboarding, identity verification) require enrollment-server-onboarding and the
+  onboarding adapter mock and are gated with `@EnabledIfOnboarding` (package `test.shared.condition`). They run
+  only when `powerauth.test.onboarding.enabled=true` (default). The nightly integration workflow toggles this
+  via the `POWERAUTH_TEST_ONBOARDING_ENABLED` env var.
 - Onboarding tests creating an `IDENTITY` activation through a custom activation provider are additionally
   gated with `@EnabledIfOnboardingCustomActivation`, i.e. `powerauth.test.onboarding.custom-activation.enabled`
   (default `false`); the vanilla enrollment-server has no such provider. Use these composed annotations
@@ -157,5 +157,5 @@ Rules:
   (Java 21, shared Wultra workflow).
 - `.github/workflows/maven-integration-test.yml` — nightly + manual; runs
   `mvn -pl powerauth-backend-tests test -DuseInternalRepo=true` against the internal repo and publishes
-  a JUnit report. Manual runs accept an `includeCustomTests` input.
+  a JUnit report. Manual runs accept an `onboardingEnabled` input.
 - Separate `maven-deploy-*` and `publish-docker-image-*` workflows release the test server and FIDO2 app.

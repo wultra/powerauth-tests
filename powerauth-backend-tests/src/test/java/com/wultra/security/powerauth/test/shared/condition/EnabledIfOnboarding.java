@@ -26,15 +26,16 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * Enables the annotated test class or method only when {@code powerauth.test.includeCustomTests} is {@code true}.
+ * Enables the annotated test class or method only when {@code powerauth.test.onboarding.enabled} is {@code true}.
  * <p>
- * Use for tests depending on customizations of the tested environment, such as onboarding or identity verification.
+ * Use for onboarding and identity verification tests, which require a running enrollment-server-onboarding
+ * and the onboarding adapter mock. The property is {@code true} by default.
  *
  * @author Lubos Racansky, lubos.racansky@wultra.com
  */
 @Target({ElementType.TYPE, ElementType.METHOD})
 @Retention(RetentionPolicy.RUNTIME)
 @Documented
-@EnabledIf(expression = "${powerauth.test.includeCustomTests}", loadContext = true)
-public @interface EnabledIfCustomTests {
+@EnabledIf(expression = "${powerauth.test.onboarding.enabled:true}", loadContext = true)
+public @interface EnabledIfOnboarding {
 }

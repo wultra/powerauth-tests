@@ -3,9 +3,9 @@ name: Integration Test with Maven
 on:
   workflow_dispatch:
     inputs:
-      includeCustomTests:
+      onboardingEnabled:
         type: boolean
-        description: Set whether to include custom tests, such as onboarding and identity verification tests
+        description: Set whether to run onboarding and identity verification tests
         default: true
   schedule:
     - cron: '0 0 * * *'
@@ -30,7 +30,7 @@ jobs:
         env:
           INTERNAL_USERNAME: ${{ secrets.JFROG_USERNAME }}
           INTERNAL_PASSWORD: ${{ secrets.JFROG_PASSWORD }}
-          POWERAUTH_TEST_INCLUDECUSTOMTESTS: ${{ inputs.includeCustomTests == '' || inputs.includeCustomTests }} # default includeCustomTests=true even for 'schedule' event
+          POWERAUTH_TEST_ONBOARDING_ENABLED: ${{ github.event_name == 'schedule' || inputs.onboardingEnabled }} # onboarding tests always enabled for 'schedule' event
           POWERAUTH_TEST_ACTIVATION_OIDC_USERNAME: ${{ secrets.POWERAUTH_TEST_ACTIVATION_OIDC_USERNAME }}
           POWERAUTH_TEST_ACTIVATION_OIDC_PASSWORD: ${{ secrets.POWERAUTH_TEST_ACTIVATION_OIDC_PASSWORD }}
 #          TODO (racansky, 02-09-2025) we need insert to pa_application_config

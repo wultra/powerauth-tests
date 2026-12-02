@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Changed backend integration tests to run against the vanilla `enrollment-server` instead of the Wultra fork; tests requiring a custom activation provider for onboarding are enabled by the new `powerauth.test.onboarding.custom-activation.enabled` property ([#993](https://github.com/wultra/powerauth-tests/issues/993))
+- Replaced the `powerauth.test.includeCustomTests` property with `powerauth.test.onboarding.enabled` (default `true`) gating only onboarding and identity verification tests; activation code tests now always run ([#995](https://github.com/wultra/powerauth-tests/issues/995))
 
 ### Fixed
 
